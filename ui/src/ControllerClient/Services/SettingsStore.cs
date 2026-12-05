@@ -8,8 +8,8 @@ public static class SettingsStore
 {
     public static string DirectoryPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CAN", "AudioClient");
     private static string FilePath => Path.Combine(DirectoryPath, "settings.json");
-    // 每次 new SettingsViewModel 都会 Load；系统凭据库只在进程里读一次，保存时同步更新
-    private static (bool Loaded, string? Password) _remembered;
+    // 每次 new SettingsViewModel 都会 Load；系统凭据库只在进程里读一次（读失败也记下，不反复重试），保存时同步更新
+    private static (bool Loaded, string? Password, string? Error) _remembered;
 
     public static void Load(SettingsViewModel model)
     {
@@ -49,14 +49,18 @@ public static class SettingsStore
     {
         if (!_remembered.Loaded)
         {
-            try { _remembered = (true, CredentialStore.Read()); }
+            try { _remembered = (true, CredentialStore.Read(), null); }
             catch (IOException)
             {
-                model.RememberPassword = false;
-                model.StatusText = "系统凭据库不可用，请重新输入密码。";
+                _remembered = (true, null, "系统凭据库不可用，请重新输入密码。");
                 AppLog.Info("系统凭据库不可用，未读取已记住的密码");
-                return;
             }
+        }
+        if (_remembered.Error is { } error)
+        {
+            model.RememberPassword = false;
+            model.StatusText = error;
+            return;
         }
         // 没存过，或是别的电脑 / 别的用户存的（已作废）
         if (_remembered.Password is null) model.RememberPassword = false;
@@ -84,11 +88,11 @@ public static class SettingsStore
     private static void SavePassword(SettingsViewModel model)
     {
         var password = model.RememberPassword && !string.IsNullOrEmpty(model.Password) ? model.Password : null;
-        if (_remembered.Loaded && _remembered.Password == password) return;
+        if (_remembered is { Loaded: true, Error: null } && _remembered.Password == password) return;
         try
         {
             CredentialStore.Save(password);
-            _remembered = (true, password);
+            _remembered = (true, password, null);
         }
         catch (IOException)
         {
