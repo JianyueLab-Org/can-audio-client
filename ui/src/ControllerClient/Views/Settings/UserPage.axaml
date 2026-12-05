@@ -9,6 +9,9 @@
     <TextBox Classes="mono" Text="{Binding NetworkId}" />
     <TextBlock Classes="label" Text="密码" />
     <TextBox Text="{Binding Password}" PasswordChar="●" />
+    <CheckBox Margin="0,4,0,0" Content="记住密码" IsChecked="{Binding RememberPassword}" />
+    <TextBlock Classes="caption" TextWrapping="Wrap"
+               Text="只保存在本机系统凭据库（Windows 凭据管理器 / macOS 钥匙串 / Linux Secret Service），绑定这台电脑和当前系统用户；换电脑或拷贝配置后失效，需要重新输入。" />
     <TextBlock Classes="label" Text="语音服务器" />
     <!-- 同 Python 版 serverpicker.py：从公共服务器目录选；开了调试端点才能选“自定义”手填 -->
     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Sm}">
