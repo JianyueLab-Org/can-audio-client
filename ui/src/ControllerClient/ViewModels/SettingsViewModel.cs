@@ -176,6 +176,8 @@ public sealed partial class SettingsViewModel : ViewModelBase
     // —— 用户信息（AFV groupBox4 User Details） ——
     [ObservableProperty] private string _networkId = "";
     [ObservableProperty] private string _password = "";
+    /// <summary>密码存本机系统凭据库（CredentialStore），绑定这台电脑和当前系统用户，不写进 settings.json。</summary>
+    [ObservableProperty] private bool _rememberPassword;
 
     // —— 音频（AFV groupBox2 Audio Settings） ——
     public ObservableCollection<string> InputDevices { get; } = ["系统默认"];
